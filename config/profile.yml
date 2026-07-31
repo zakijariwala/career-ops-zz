@@ -1,0 +1,84 @@
+# Career-Ops Profile Configuration
+# Single source of truth for personal data across all modes.
+
+candidate:
+  full_name: "Mohammad Zaki Jariwala"
+  email: "jariwalazaki@gmail.com"
+  phone: "+91 9601406034"
+  wechat: ""
+  location: "Navi Mumbai, India"
+  linkedin: "linkedin.com/in/zakijariwala"
+  portfolio_url: "https://zakijariwala.space"
+  github: "github.com/zakijariwala"
+  twitter: ""
+  photo: ""
+  photo_style: rounded
+
+target_roles:
+  primary:
+    - "AI Product Manager"
+    - "Technical Product Manager (AI/GenAI)"
+  archetypes:
+    - name: "AI Product Manager"
+      level: "Mid-Senior"
+      fit: "primary"
+    - name: "AI Platform / LLMOps Engineer"
+      level: "Senior"
+      fit: "secondary"
+    - name: "Site Reliability Engineer / Platform Engineer"
+      level: "Senior"
+      fit: "secondary"
+    - name: "AI Solutions Architect"
+      level: "Mid-Senior"
+      fit: "adjacent"
+
+narrative:
+  headline: "Systems Engineer running Tier-1 banking infrastructure, building toward AI Product Manager"
+  exit_story: "Three years keeping mission-critical banking infrastructure alive at 99.999% uptime for 30,000+ users, while independently shipping 4+ AI-powered and consumer products (0-to-1, mostly at zero budget) on nights and weekends. Now moving that builder instinct into product full-time."
+  superpowers:
+    - "0-to-1 product execution end-to-end (idea, build, ship, measure) with zero budget"
+    - "Enterprise infrastructure depth: IDM, HA systems, disaster recovery at banking scale"
+    - "LLM orchestration & GenAI workflow design (Claude/Gemini API integration)"
+    - "Technical storytelling and stakeholder communication (built a coaching practice around it)"
+    - "Evidence-driven decision-making (formal hypotheses, shutdown criteria, before/after audits)"
+  proof_points:
+    - name: "Path of Supplication"
+      url: "https://duas.zakijariwala.space"
+      hero_metric: "22,000+ records, sub-10ms search, 40+ beta testers"
+    - name: "Content Automation Pipeline"
+      url: "https://github.com/zakijariwala/medium-workflow"
+      hero_metric: "85% faster drafts, 6 platforms, ~$0/run"
+    - name: "run.to"
+      url: "https://github.com/zakijariwala/run.to"
+      hero_metric: "Zero-build PWA, 50+ alpha testers"
+    - name: "Ian Xiaohei Illustrations"
+      url: "https://github.com/zakijariwala/ian-xiaohei-illustrations-english-claude-code"
+      hero_metric: "Open source, 9 characters, 4 image providers"
+
+compensation:
+  target_range: "$80K-110K"
+  currency: "USD"
+  minimum: "$75K-80K"
+  location_flexibility: "Mumbai-based; targeting Europe (Germany, Ireland, Netherlands, Spain, etc. — visa sponsorship + relocation support required), US, or remote"
+
+location:
+  country: "India"
+  city: "Navi Mumbai"
+  timezone: "IST"
+  visa_status: "Requires sponsorship for Europe/US roles"
+  authorized_in: ["India"]
+  needs_sponsorship: true
+  # Target countries (sponsorship + relocation support expected): Germany, Ireland,
+  # Netherlands, Spain, other EU; United States; or fully remote.
+
+language:
+  output: en
+
+spend_tier: standard
+
+cv:
+  output_format: "html"
+
+cover_letter:
+  notice_period_days: 30
+  primary_domain: "enterprise infrastructure / banking systems"

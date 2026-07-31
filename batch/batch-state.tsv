@@ -1,0 +1,16 @@
+id	url	status	started_at	completed_at	report_num	score	error	retries
+4	https://job-boards.greenhouse.io/humeai/jobs/4003488008	completed	2026-07-31T13:13:44Z	2026-07-31T13:15:31Z	001	-	-	0
+3	https://job-boards.greenhouse.io/humeai/jobs/5064248008	completed	2026-07-31T13:13:44Z	2026-07-31T13:16:42Z	002	-	-	0
+5	https://job-boards.eu.greenhouse.io/parloa/jobs/4906177101	completed	2026-07-31T13:13:44Z	2026-07-31T13:16:16Z	003	-	-	0
+1	https://job-boards.eu.greenhouse.io/polyai/jobs/4796935101	completed	2026-07-31T13:13:44Z	2026-07-31T13:16:46Z	004	-	-	0
+2	https://job-boards.greenhouse.io/humeai/jobs/4775962008	completed	2026-07-31T13:13:44Z	2026-07-31T13:16:02Z	005	-	-	0
+6	https://job-boards.eu.greenhouse.io/parloa/jobs/4871790101	completed	2026-07-31T13:15:33Z	2026-07-31T13:17:54Z	006	-	-	0
+7	https://job-boards.eu.greenhouse.io/parloa/jobs/4925069101	completed	2026-07-31T13:16:04Z	2026-07-31T13:17:56Z	007	-	-	0
+8	https://job-boards.eu.greenhouse.io/parloa/jobs/4935645101	completed	2026-07-31T13:16:17Z	2026-07-31T13:18:17Z	008	-	-	0
+9	https://job-boards.eu.greenhouse.io/parloa/jobs/4907496101	completed	2026-07-31T13:16:44Z	2026-07-31T13:18:55Z	009	-	-	0
+10	https://job-boards.eu.greenhouse.io/parloa/jobs/4905260101	completed	2026-07-31T13:16:49Z	2026-07-31T13:18:55Z	010	-	-	0
+11	https://job-boards.greenhouse.io/intercom/jobs/6781237	paused_rate_limit	2026-07-31T13:17:57Z	2026-07-31T13:20:01Z	011	-	You've hit your session limit · resets 10:50pm (Asia/Calcutta) 	0
+12	https://job-boards.greenhouse.io/intercom/jobs/7824142	paused_rate_limit	2026-07-31T13:17:58Z	2026-07-31T13:19:57Z	012	-	You've hit your session limit · resets 10:50pm (Asia/Calcutta) 	0
+13	https://job-boards.greenhouse.io/intercom/jobs/7784684	paused_rate_limit	2026-07-31T13:18:21Z	2026-07-31T13:19:59Z	013	-	You've hit your session limit · resets 10:50pm (Asia/Calcutta) 	0
+14	https://job-boards.greenhouse.io/intercom/jobs/7982566	paused_rate_limit	2026-07-31T13:18:57Z	2026-07-31T13:20:20Z	014	-	You've hit your session limit · resets 10:50pm (Asia/Calcutta) 	0
+15	https://job-boards.greenhouse.io/intercom/jobs/8081923	paused_rate_limit	2026-07-31T13:18:58Z	2026-07-31T13:20:44Z	015	-	You've hit your session limit · resets 10:50pm (Asia/Calcutta) 	0
