@@ -46,6 +46,9 @@ BATCH_PAUSED=false
 STATUS_ONLY=false
 WATCH_MODE=false
 LIMIT=0
+CLI_FLAG=""
+ACTIVE_CLI=""
+EXE_NAME=""
 
 # Return success for non-negative integer or decimal strings.
 is_decimal_number() {
@@ -54,12 +57,13 @@ is_decimal_number() {
 
 usage() {
   cat <<'USAGE'
-career-ops batch runner — process job offers in batch via claude -p workers
+career-ops batch runner — process job offers in batch via headless CLI workers
 Uses spend_tier from config/profile.yml unless --model overrides it.
 
 Usage: batch-runner.sh [OPTIONS]
 
 Options:
+  --cli NAME           CLI tool to execute workers (claude/antigravity/opencode/etc., default: claude)
   --parallel N         Number of parallel workers (default: 1)
   --dry-run            Show what would be processed, don't execute
   --retry-failed       Only retry offers marked as "failed" in state
@@ -71,9 +75,9 @@ Options:
   --skip-pdf           Skip PDF generation entirely (write ❌ in tracker PDF column)
   --rate-limit-sleep N Seconds to wait before retrying a rate-limited worker
                        (default: 300)
-  --model NAME         Override the tier-resolved Claude model passed to
-                       `claude -p --model` (otherwise uses config/profile.yml
-                       spend_tier: economy/standard/premium; default standard)
+  --model NAME         Override the tier-resolved model passed to the CLI
+                       (otherwise uses config/profile.yml spend_tier:
+                       economy/standard/premium; default standard)
   --status             Show batch progress and a per-job table, then exit
   --watch              Live-refresh progress until the run completes
   -h, --help           Show this help
@@ -103,6 +107,7 @@ USAGE
 # Parse arguments
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --cli) CLI_FLAG="$2"; shift 2 ;;
     --parallel) PARALLEL="$2"; shift 2 ;;
     --dry-run) DRY_RUN=true; shift ;;
     --retry-failed) RETRY_FAILED=true; shift ;;
@@ -124,6 +129,35 @@ while [[ $# -gt 0 ]]; do
     *) echo "Unknown option: $1"; usage; exit 1 ;;
   esac
 done
+
+# Resolve the active CLI. Precedence: --cli flag > CAREER_OPS_CLI env var > .env file > default 'claude'
+resolve_active_cli() {
+  if [[ -n "${CLI_FLAG:-}" ]]; then
+    ACTIVE_CLI="$CLI_FLAG"
+  elif [[ -n "${CAREER_OPS_CLI:-}" ]]; then
+    ACTIVE_CLI="$CAREER_OPS_CLI"
+  else
+    # Try reading from .env file
+    local env_file="$PROJECT_DIR/.env"
+    if [[ -f "$env_file" ]]; then
+      local parsed_cli
+      parsed_cli=$(grep -E '^CAREER_OPS_CLI=' "$env_file" | head -n 1 | cut -d= -f2- | tr -d '"'\'' ')
+      if [[ -n "$parsed_cli" ]]; then
+        ACTIVE_CLI="$parsed_cli"
+        return
+      fi
+    fi
+    ACTIVE_CLI="claude"
+  fi
+}
+
+resolve_active_cli
+
+# Resolve executable name
+case "$ACTIVE_CLI" in
+  antigravity) EXE_NAME="agy" ;;
+  *) EXE_NAME="$ACTIVE_CLI" ;;
+esac
 
 if ! [[ "$RATE_LIMIT_SLEEP" =~ ^[0-9]+$ ]]; then
   echo "ERROR: --rate-limit-sleep must be a non-negative integer (seconds)."
@@ -178,8 +212,8 @@ check_prerequisites() {
     exit 1
   fi
 
-  if ! command -v claude &>/dev/null; then
-    echo "ERROR: 'claude' CLI not found in PATH."
+  if ! command -v "$EXE_NAME" &>/dev/null; then
+    echo "ERROR: '$EXE_NAME' CLI not found in PATH."
     exit 1
   fi
 
@@ -550,18 +584,71 @@ process_offer() {
     fi
   done
 
-  # Launch claude -p worker.
-  # The model is resolved once per run from spend_tier unless --model was
-  # passed. Building the command in an array keeps quoting safe regardless.
+  # Resolve execution command and arguments based on ACTIVE_CLI.
+  # claude uses optimized flags for system prompt attachment. Others combine prompts.
   # --strict-mcp-config (with no --mcp-config) starts workers with no MCP
-  # servers: they only evaluate offers and need none. Without it each parallel
-  # worker inherits the parent session's MCP (e.g. Playwright) and they deadlock
-  # fighting over the single shared browser when --parallel > 1 (issue #506).
-  local -a claude_args=(-p --dangerously-skip-permissions --strict-mcp-config)
-  if [[ -n "$RESOLVED_MODEL" ]]; then
-    claude_args+=(--model "$RESOLVED_MODEL")
+  # servers to avoid deadlocks over Playwright browser when --parallel > 1 (issue #506).
+  local -a worker_args=()
+  local -i use_combined_prompt=0
+
+  case "$ACTIVE_CLI" in
+    claude)
+      worker_args=(-p --dangerously-skip-permissions --strict-mcp-config)
+      if [[ -n "$RESOLVED_MODEL" ]]; then
+        worker_args+=(--model "$RESOLVED_MODEL")
+      fi
+      worker_args+=(--append-system-prompt-file "$resolved_prompt" "$prompt")
+      ;;
+    antigravity)
+      worker_args=(-p)
+      if [[ -n "$RESOLVED_MODEL" ]]; then
+        worker_args+=(--model "$RESOLVED_MODEL")
+      fi
+      use_combined_prompt=1
+      ;;
+    opencode)
+      worker_args=(run)
+      if [[ -n "$RESOLVED_MODEL" ]]; then
+        worker_args+=(--model "$RESOLVED_MODEL")
+      fi
+      use_combined_prompt=1
+      ;;
+    codex)
+      worker_args=(exec)
+      use_combined_prompt=1
+      ;;
+    copilot)
+      worker_args=(-p)
+      use_combined_prompt=1
+      ;;
+    qwen)
+      worker_args=(-p)
+      if [[ -n "$RESOLVED_MODEL" ]]; then
+        worker_args+=(--model "$RESOLVED_MODEL")
+      fi
+      use_combined_prompt=1
+      ;;
+    grok)
+      worker_args=(-p)
+      if [[ -n "$RESOLVED_MODEL" ]]; then
+        worker_args+=(--model "$RESOLVED_MODEL")
+      fi
+      use_combined_prompt=1
+      ;;
+    *)
+      worker_args=(-p)
+      if [[ -n "$RESOLVED_MODEL" ]]; then
+        worker_args+=(--model "$RESOLVED_MODEL")
+      fi
+      use_combined_prompt=1
+      ;;
+  esac
+
+  if [[ $use_combined_prompt -eq 1 ]]; then
+    local combined_prompt
+    combined_prompt=$(cat "$resolved_prompt"; printf '\n\n---\n\n%s\n' "$prompt")
+    worker_args+=("$combined_prompt")
   fi
-  claude_args+=(--append-system-prompt-file "$resolved_prompt" "$prompt")
 
   local exit_code=0
   local terminal_failure_recorded=false
@@ -569,14 +656,14 @@ process_offer() {
   local max_shim_retries=4
   while true; do
     exit_code=0
-    claude "${claude_args[@]}" > "$log_file" 2>&1 || exit_code=$?
+    "$EXE_NAME" "${worker_args[@]}" > "$log_file" 2>&1 || exit_code=$?
 
     if [[ $exit_code -eq 0 ]]; then
       break
     fi
 
     # Check for Claude Code npm shim swap (exit code 127 + command not found)
-    if [[ $exit_code -eq 127 ]] && grep -qE "(claude: command not found|claude:.*not found|cannot find.*claude)" "$log_file" && (( shim_retries < max_shim_retries )); then
+    if [[ "$EXE_NAME" == "claude" ]] && [[ $exit_code -eq 127 ]] && grep -qE "(claude: command not found|claude:.*not found|cannot find.*claude)" "$log_file" && (( shim_retries < max_shim_retries )); then
       shim_retries=$((shim_retries + 1))
       echo "    ⏳ Claude command not found (shim swap detected). Retrying in 30s (attempt $shim_retries/$max_shim_retries)..."
       sleep 30
